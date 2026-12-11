@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import tempfile
+import time
 import urllib.request
 from collections import Counter
 from datetime import datetime
@@ -87,6 +88,9 @@ def _validate(name, incoming, current, width):
                 _valid_date(row[col].strip(), name + " linha " + str(line))
         old_ids = _ids(current[1:], name)
         new_ids = _ids(incoming[1:], name)
+        # Instrumentos nunca desaparecem da base publicada. Aditivos podem ser
+        # removidos no Web App; a consistência com o instrumento é conferida
+        # abaixo antes de substituir qualquer um dos três arquivos.
         if name == FILES[0] and not old_ids.issubset(new_ids):
             raise ValueError("ID antigo ausente em " + name)
         if name == FILES[0]:
@@ -173,10 +177,37 @@ def _download(url):
         return response.read().decode("utf-8-sig")
 
 
+def sync_with_retry(fetch_exports, data_dir, wait_seconds=0, interval_seconds=60,
+                    clock=time.monotonic, sleep=time.sleep):
+    """Aguarda o CSV publicado do Google refletir uma edição do Web App."""
+    deadline = clock() + wait_seconds
+    while True:
+        changed = sync_from_texts(fetch_exports(), data_dir)
+        if changed or wait_seconds == 0:
+            return changed
+        remaining = deadline - clock()
+        if remaining <= 0:
+            raise TimeoutError("A alteração do Web App não apareceu no CSV publicado do Google Sheets.")
+        delay = min(interval_seconds, remaining)
+        print("Nenhuma alteração publicada ainda; nova tentativa em " + str(int(delay)) + "s.", flush=True)
+        sleep(delay)
+
+
+def retry_schedule(event_name, explicit_wait_seconds):
+    """Despachos do Web App usam o workflow_dispatch já existente no GitHub."""
+    if event_name == "workflow_dispatch" and explicit_wait_seconds == 0:
+        return 120, 480
+    return 0, explicit_wait_seconds
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true", help="valida sem alterar arquivos")
+    parser.add_argument("--wait-for-change-seconds", type=int, default=0,
+                        help="aguarda mudança na fonte publicada após edição no Web App")
     args = parser.parse_args()
+    if args.wait_for_change_seconds < 0:
+        parser.error("--wait-for-change-seconds não pode ser negativo")
     urls = {
         FILES[0]: os.environ.get("FAROL_INSTRUMENTOS_CSV_URL", ""),
         FILES[1]: os.environ.get("FAROL_ADITIVOS_CSV_URL", ""),
@@ -184,8 +215,20 @@ def main():
     }
     if not all(urls.values()):
         parser.error("Defina as três URLs FAROL_*_CSV_URL")
-    exports = {name: _download(url) for name, url in urls.items()}
-    changed = sync_from_texts(exports, ROOT / "data", dry_run=args.dry_run)
+    if args.dry_run:
+        exports = {name: _download(url) for name, url in urls.items()}
+        changed = sync_from_texts(exports, ROOT / "data", dry_run=True)
+    else:
+        initial_delay, wait_seconds = retry_schedule(
+            os.environ.get("GITHUB_EVENT_NAME", ""), args.wait_for_change_seconds,
+        )
+        if initial_delay:
+            print("Aguardando a publicação do Google Sheets por " + str(initial_delay) + "s.", flush=True)
+            time.sleep(initial_delay)
+        changed = sync_with_retry(
+            lambda: {name: _download(url) for name, url in urls.items()},
+            ROOT / "data", wait_seconds=wait_seconds,
+        )
     print("Validação concluída. Arquivos diferentes: " + (", ".join(changed) if changed else "nenhum"))
 
 

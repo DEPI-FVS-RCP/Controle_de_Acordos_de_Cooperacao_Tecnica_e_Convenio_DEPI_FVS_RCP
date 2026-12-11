@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from _migracao.sync_sheets_csv import sync_from_texts
+from _migracao.sync_sheets_csv import retry_schedule, sync_from_texts, sync_with_retry
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -140,6 +140,85 @@ class SyncSheetsCsvTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "aditivo"):
             sync_from_texts(exports, self.data_dir)
+
+    def test_removed_aditivo_is_published_when_instrument_is_updated_together(self):
+        exports = self.exports()
+        aditivos = [row[:] for row in self.baseline[FILES[1]]]
+        removed = aditivos.pop(1)
+        instruments = [row[:] for row in self.baseline[FILES[0]]]
+        instrument = next(row for row in instruments[1:] if row[0] == removed[1])
+        instrument[8] = instrument[24]
+        instrument[10] = "NÃO"
+        instrument[11] = "0"
+        instrument[23] = ""
+        exports[FILES[0]] = encoded(instruments)
+        exports[FILES[1]] = encoded(aditivos)
+
+        changed = sync_from_texts(exports, self.data_dir)
+
+        self.assertEqual(changed, [FILES[0], FILES[1]])
+        self.assertNotIn(removed[0], [row[0] for row in rows(self.data_dir / FILES[1])[1:]])
+
+    def test_removed_aditivo_without_instrument_update_is_rejected(self):
+        exports = self.exports()
+        aditivos = [row[:] for row in self.baseline[FILES[1]]]
+        aditivos.pop(1)
+        exports[FILES[1]] = encoded(aditivos)
+
+        with self.assertRaisesRegex(ValueError, "aditivo"):
+            sync_from_texts(exports, self.data_dir)
+
+    def test_webapp_dispatch_waits_for_google_publication_then_imports(self):
+        stale = self.exports()
+        updated = self.exports()
+        instruments = [row[:] for row in self.baseline[FILES[0]]]
+        instruments[1][1] = "TCT"
+        updated[FILES[0]] = encoded(instruments)
+        snapshots = iter((stale, updated))
+        now = [0]
+        waited = []
+
+        def sleep(seconds):
+            waited.append(seconds)
+            now[0] += seconds
+
+        changed = sync_with_retry(
+            lambda: next(snapshots), self.data_dir, wait_seconds=300,
+            interval_seconds=60, clock=lambda: now[0], sleep=sleep,
+        )
+
+        self.assertEqual(changed, [FILES[0]])
+        self.assertEqual(waited, [60])
+        self.assertEqual(rows(self.data_dir / FILES[0])[1][1], "TCT")
+
+    def test_webapp_dispatch_reports_timeout_instead_of_success_with_old_data(self):
+        stale = self.exports()
+        now = [0]
+
+        def sleep(seconds):
+            now[0] += seconds
+
+        with self.assertRaisesRegex(TimeoutError, "não apareceu"):
+            sync_with_retry(
+                lambda: stale, self.data_dir, wait_seconds=120,
+                interval_seconds=60, clock=lambda: now[0], sleep=sleep,
+            )
+
+        self.assertEqual(rows(self.data_dir / FILES[0]), self.baseline[FILES[0]])
+
+    def test_scheduled_run_does_not_wait_when_there_is_no_change(self):
+        waited = []
+        changed = sync_with_retry(
+            self.exports, self.data_dir, wait_seconds=0,
+            sleep=lambda seconds: waited.append(seconds),
+        )
+        self.assertEqual(changed, [])
+        self.assertEqual(waited, [])
+
+    def test_existing_workflow_dispatch_waits_for_google_publication(self):
+        self.assertEqual(retry_schedule("workflow_dispatch", 0), (120, 480))
+        self.assertEqual(retry_schedule("schedule", 0), (0, 0))
+        self.assertEqual(retry_schedule("workflow_dispatch", 30), (0, 30))
 
 
 if __name__ == "__main__":
