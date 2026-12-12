@@ -538,6 +538,14 @@
     .kv{ display:grid; grid-template-columns:140px 1fr; gap:6px 10px; margin-bottom:8px; }
     .k{ color:#444; font-weight:700; }
     .v{ color:#111; }
+    .copy-inline{ display:inline-flex; align-items:center; gap:6px; max-width:100%; }
+    .copy-inline > span{ min-width:0; overflow-wrap:anywhere; }
+    .copy-btn{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; padding:0; border:1px solid #d8e4da; border-radius:7px; background:#fff; color:#246344; cursor:pointer; vertical-align:middle; transition:background-color var(--transition-fast),border-color var(--transition-fast); }
+    .copy-btn:hover,.copy-btn:focus-visible{ background:#eef6f0; border-color:#9abca7; }
+    .copy-btn:focus-visible{ outline:2px solid #2e7654; outline-offset:2px; }
+    .copy-btn.copied{ background:#e8f5eb; border-color:#a6cbb0; }
+    .v > .copy-btn{ margin-left:8px; }
+    .copy-btn svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
     details{ margin-top:8px; }
     summary{ cursor:pointer; font-weight:700; }
     /* dica discreta em summaries recolhíveis (ex.: "Produtos") — some ao expandir */
@@ -1217,6 +1225,7 @@
       .sidebar,
       .btn-export,
       .tbl .js-toggle,
+      .copy-btn,
       #resetFilters { display: none !important; }
 
       /* conteúdo ocupa a página inteira — apenas a aba Operacional é impressa.
@@ -2125,6 +2134,45 @@
       const tone = ({"VIGENTE":"vigente", "ALERTA 180 DIAS":"atencao", "CRÍTICO 60 DIAS":"critico", "VENCIDO":"concluido", "SEM DATA":"semdata", "ARQUIVADO":"concluido"})[status] || "semdata";
       return `<span class="status-badge status-${tone}">${escapeHTML(statusLabel(status))}</span>`;
     }
+    const copyIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>';
+    const copiedIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>';
+    function copyButton(className, label) {
+      return `<button type="button" class="copy-btn ${className}" aria-label="${label}" title="${label}">${copyIcon}</button>`;
+    }
+    function emailsForCopy(value) {
+      return [...new Set(String(value || "").match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [])].join("; ");
+    }
+    async function copyToClipboard(value, button) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const field = document.createElement("textarea");
+          field.value = value;
+          field.setAttribute("readonly", "");
+          field.style.cssText = "position:fixed;opacity:0";
+          document.body.appendChild(field);
+          try {
+            field.select();
+            if (!document.execCommand("copy")) throw new Error("Cópia indisponível");
+          } finally { field.remove(); }
+        }
+        const label = button.getAttribute("aria-label");
+        button.innerHTML = copiedIcon;
+        button.classList.add("copied");
+        button.setAttribute("aria-label", "Copiado");
+        button.title = "Copiado";
+        window.setTimeout(() => {
+          if (!button.isConnected) return;
+          button.classList.remove("copied");
+          button.innerHTML = copyIcon;
+          button.setAttribute("aria-label", label);
+          button.title = label;
+        }, 1800);
+      } catch (_) {
+        alert("Não foi possível copiar automaticamente. Selecione e copie o texto manualmente.");
+      }
+    }
     function render(rows, targetEl = tbodyEl) {
       targetEl.innerHTML = "";
 
@@ -2180,6 +2228,8 @@
 
         const coordParceiro = getFirst(r, CAMPOS.coordParceiro);
         const respFvs       = getFirst(r, CAMPOS.coordFvs);
+        const emailParceiro = emailsForCopy(coordParceiro);
+        const emailFvs      = emailsForCopy(respFvs);
         const repasse       = getFirst(r, CAMPOS.repasse);
 
         const dtAss  = formatDateBR(getFirst(r, CAMPOS.dataAssinatura));
@@ -2235,7 +2285,7 @@
           <td>${escapeHTML(inicio || "—")}</td>
           <td>${escapeHTML(venc || "—")}</td>
           <td>${escapeHTML(aditivosLabel || "NÃO")}</td>
-          <td>${escapeHTML(proc || "—")}</td>
+          <td><span class="copy-inline"><span>${escapeHTML(proc || "—")}</span>${proc ? copyButton("js-copy-process", "Copiar processo SIGED") : ""}</span></td>
           <td><button class="btn js-toggle" type="button" aria-expanded="false" aria-label="Ver detalhes do instrumento">Ver</button></td>
         `;
         tr.querySelectorAll("td").forEach((cell, index) => { cell.dataset.label = tableLabels[index]; });
@@ -2249,8 +2299,8 @@
             <div class="detailsBox">
               <div class="details-heading"><strong>${escapeHTML([tipo, ident, inst].filter(Boolean).join(" · "))}</strong><button type="button" class="btn js-close-details">Fechar detalhes</button></div>
               <div class="kv">
-                <div class="k">Coord. parceiro:</div><div class="v">${escapeHTML(coordParceiro || "—")}</div>
-                <div class="k">Resp. FVS:</div><div class="v">${escapeHTML(respFvs || "—")}</div>
+                <div class="k">Coord. parceiro:</div><div class="v">${escapeHTML(coordParceiro || "—")}${emailParceiro ? copyButton("js-copy-partner", "Copiar e-mail do coordenador parceiro") : ""}</div>
+                <div class="k">Resp. FVS:</div><div class="v">${escapeHTML(respFvs || "—")}${emailFvs ? copyButton("js-copy-fvs", "Copiar e-mail do responsável FVS") : ""}</div>
                 <div class="k">Repasse:</div><div class="v">${escapeHTML(repasse || "—")}</div>
 
                 <div class="k">Estado:</div><div class="v">${escapeHTML(estado || "—")}</div>
@@ -2289,6 +2339,13 @@
           </td>
         `;
         targetEl.appendChild(trDetails);
+        [
+          [tr.querySelector(".js-copy-process"), proc],
+          [trDetails.querySelector(".js-copy-partner"), emailParceiro],
+          [trDetails.querySelector(".js-copy-fvs"), emailFvs]
+        ].forEach(([button, value]) => {
+          if (button) button.addEventListener("click", () => copyToClipboard(value, button));
+        });
 
         const btn = tr.querySelector(".js-toggle");
         let previousScroll = 0;
