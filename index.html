@@ -604,85 +604,7 @@
     #local-geo-map { flex: 1; position: relative; }
     #leaflet-map   { width: 100%; height: 100%; }
 
-    /* Rodapé institucional */
-    .site-footer {
-      background: #fff;
-      color: #333;
-      margin-top: auto;
-      padding: 28px 18px 22px;
-      position: relative;
-    }
-    .site-footer-inner {
-      max-width: 1100px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 6px;
-    }
-    /* === Caixa de autoria técnica === */
-    .footer-autoria-box {
-      width: 100vw;
-      background: #14532d;
-      border-radius: 6px;
-      margin-top: 14px;
-      margin-left: calc(50% - 50vw);
-      margin-right: calc(50% - 50vw);
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      box-sizing: border-box;
-      position: relative;
-    }
-    .footer-autoria-texto {
-      flex: 1;
-      text-align: center;
-      color: #fff;
-      font-weight: 400;
-      font-size: 13px;
-      line-height: 1.5;
-      padding: 0 86px;
-    }
-    /* === FAROL — assinatura dentro da caixa de autoria === */
-    #farol-assinatura-fixa {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      opacity: 0.9;
-      pointer-events: none;
-      flex-shrink: 0;
-      position: absolute;
-      right: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-    }
-    #farol-assinatura-fixa .farol-icon {
-      width: 22px;
-      height: 22px;
-      display: block;
-    }
-    #farol-assinatura-fixa .farol-texto {
-      font-size: 10px;
-      font-weight: 700;
-      color: #fff;
-      margin-top: 2px;
-      letter-spacing: .6px;
-      line-height: 1;
-      text-align: center;
-    }
-    @media (max-width: 600px) {
-      .footer-autoria-box {
-        gap: 10px;
-      }
-      .footer-autoria-texto {
-        padding: 0 58px;
-      }
-    }
+    /* Rodapé institucional: estilos no bloco único do modelo (mais abaixo). */
 
     /* ===== MAPA FAROL ===== */
     #chart_map {
@@ -835,20 +757,6 @@
       margin-top: 10px;
       min-height: 16px;
       text-align: center;
-    }
-    .site-footer .footer-title {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      margin-bottom: 4px;
-    }
-    .site-footer p { margin: 0; font-size: 13px; opacity: .92; line-height: 1.6 }
-    .site-footer .footer-divider {
-      width: 60px;
-      height: 2px;
-      background: rgba(0,0,0,.15);
-      border-radius: 2px;
-      margin: 10px 0;
     }
     /* Leaflet tooltip dos marcadores */
     .geo-label {
@@ -1155,7 +1063,6 @@
     .btn:disabled, .btn-export:disabled, button.card:disabled { opacity:.6; cursor:wait; }
     .export-feedback { color:#526174; font-size:13px; margin:8px 0; }
     body.login-open { overflow:hidden; }
-    .footer-autoria-box { width:100%; margin-left:0; margin-right:0; }
     @media (min-width:1600px) {
       #viewOperacional:not(:has(#filtersCollapse[open])) .cards { grid-template-columns:repeat(6,minmax(0,1fr)); }
     }
@@ -1182,7 +1089,6 @@
       .kv, .executive-detail dl { grid-template-columns:minmax(0,1fr); gap:4px; }
       .kv .v, .executive-detail dd { margin-bottom:10px; }
       .detailsBox .details-heading { flex-wrap:wrap; }
-      .footer-autoria-texto { padding:0 42px 0 0; overflow-wrap:anywhere; }
       #local-geo-panel { right:12px; width:calc(100vw - 24px); }
     }
     /* Em telas estreitas, cada registro continua completo, sem deslocamento lateral. */
@@ -1250,35 +1156,39 @@
       .tbl { font-size: 11px !important; }
       a[href]:after { content: "" !important; } /* não imprime URLs entre parênteses */
     }
-    /* ===== Rodapé institucional (CSS idêntico ao modelo PAIC; só logos/textos diferem) ===== */
+    /* ===== Rodapé institucional — modelo institucional reproduzido sem alteração ===== */
     :root{ --footer-green:#14532d; --footer-green-2:#0f3d21; }
-    .site-footer{ background:var(--footer-green); color:#fff; margin:26px 0 0; width:100vw; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding:0; border:0; font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
-    .footer-main{ max-width:1560px; margin:0 auto; padding:34px 24px 28px; display:grid; grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr)); gap:26px 34px; }
-    .footer-logos{ display:inline-flex; align-items:center; gap:10px; margin-bottom:13px; background:#fff; border-radius:7px; padding:7px 11px; }
-    .footer-logo{ height:40px; width:auto; display:block; }
-    .footer-brand p{ margin:0 0 9px; font-size:13px; line-height:1.6; color:#fff; opacity:.84; max-width:48ch; }
-    .footer-brand .footer-name{ font-size:17px; font-weight:700; letter-spacing:-.01em; opacity:1; margin-bottom:7px; }
-    .footer-brand .footer-end{ font-size:12.5px; opacity:.68; margin-bottom:0; }
-    .footer-col{ display:flex; flex-direction:column; align-items:flex-start; gap:9px; min-width:0; }
-    .footer-col-title{ margin:0 0 2px; font-size:12px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:#fff; opacity:.68; }
-    .footer-col a, .footer-col span{ font-size:13px; line-height:1.35; color:#fff; opacity:.9; text-decoration:none; }
-    .footer-col a:hover, .footer-col a:focus-visible{ opacity:1; text-decoration:underline; }
-    .footer-base{ background:var(--footer-green-2); border-top:1px solid rgba(255,255,255,.14); }
-    .footer-base-inner{ max-width:1560px; margin:0 auto; padding:13px 24px; display:flex; align-items:center; justify-content:space-between; gap:10px 26px; flex-wrap:wrap; }
-    .footer-base p{ margin:0; font-size:12.5px; line-height:1.5; color:#fff; opacity:.74; }
-    .footer-base .footer-autoria-wrap{ display:flex; align-items:center; gap:12px; flex:1 1 320px; justify-content:flex-end; text-align:right; }
-    .footer-base .footer-autoria-texto{ color:#fff; opacity:.74; max-width:76ch; text-align:right; padding:0; margin:0; font-size:12.5px; flex:0 1 auto; }
-    .footer-base .farol-sig{ display:flex; flex-direction:column; align-items:center; opacity:.9; flex-shrink:0; }
-    .footer-base .farol-sig svg{ width:22px; height:22px; display:block; }
-    .footer-base .farol-sig .farol-texto{ font-size:10px; font-weight:700; letter-spacing:.6px; line-height:1; margin-top:2px; }
-    @media (max-width:900px){ .footer-main{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    .site-footer{background:var(--footer-green);color:#fff;margin:26px 0 0;padding:0;border:0;
+      font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+    .footer-main{max-width:1560px;margin:0 auto;padding:34px 24px 28px;display:grid;
+      grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));gap:26px 34px}
+    .footer-logos{display:inline-flex;align-items:center;gap:10px;margin-bottom:13px;
+      background:#fff;border-radius:7px;padding:7px 11px}
+    .footer-logo{height:40px;width:auto;display:block}
+    .footer-brand p{margin:0 0 9px;font-size:13px;line-height:1.6;color:#fff;opacity:.84;max-width:48ch}
+    .footer-brand .footer-name{font-size:17px;font-weight:700;letter-spacing:-.01em;opacity:1;margin-bottom:7px}
+    .footer-brand .footer-end{font-size:12.5px;opacity:.68;margin-bottom:0}
+    .footer-col{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0}
+    .footer-col-title{margin:0 0 2px;font-size:12px;font-weight:800;letter-spacing:1.2px;
+      text-transform:uppercase;color:#fff;opacity:.68}
+    .footer-col a,.footer-col span,.footer-acao{font-size:13px;line-height:1.35;color:#fff;
+      opacity:.9;text-decoration:none}
+    .footer-acao{border:0;background:none;padding:0;margin:0;cursor:pointer;text-align:left;
+      font:inherit;font-size:13px;font-weight:400}
+    .footer-col a:hover,.footer-col a:focus-visible,
+    .footer-acao:hover,.footer-acao:focus-visible{opacity:1;text-decoration:underline}
+    .footer-base{background:var(--footer-green-2);border-top:1px solid rgba(255,255,255,.14)}
+    .footer-base-inner{max-width:1560px;margin:0 auto;padding:13px 24px;display:flex;
+      align-items:center;justify-content:space-between;gap:10px 26px;flex-wrap:wrap}
+    .footer-base p{margin:0;font-size:12.5px;line-height:1.5;color:#fff;opacity:.74}
+    .footer-base .footer-autoria-texto{text-align:right;max-width:76ch;flex:1 1 320px}
+    .footer-marca{flex:0 0 auto;display:flex;align-items:center;opacity:.74}
+    .footer-marca img{height:30px;width:auto;display:block}
     @media (max-width:600px){
-      .footer-main{ grid-template-columns:1fr; gap:22px; padding:26px 14px 22px; }
-      .footer-base-inner{ flex-direction:column; align-items:flex-start; padding:13px 14px; }
-      .footer-base .footer-autoria-wrap{ justify-content:flex-start; text-align:left; flex-wrap:wrap; }
-      .footer-base .footer-autoria-texto{ text-align:left; }
+      .footer-main{grid-template-columns:1fr;gap:22px;padding:26px 14px 22px}
+      .footer-base-inner{flex-direction:column;align-items:flex-start;padding:13px 14px}
+      .footer-base .footer-autoria-texto{text-align:left}
     }
-    @media print{ .site-footer{ display:none !important; } }
   </style>
 </head>
 
@@ -1661,20 +1571,8 @@
     <div class="footer-base">
       <div class="footer-base-inner">
         <p>FVS-RCP · DEPI · Painel FAROL</p>
-        <div class="footer-autoria-wrap">
-          <p class="footer-autoria-texto">Produção técnica institucional concebida e desenvolvida pelo servidor Walter Oliva Pinto Filho Segundo – DEPI/FVS-RCP.</p>
-          <div class="farol-sig" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M8 20 L16 20 L14 15 L10 15 Z"/>
-              <rect x="10.5" y="9" width="3" height="6"/>
-              <rect x="9.5" y="7" width="5" height="2"/>
-              <line x1="12" y1="5" x2="12" y2="7"/>
-              <line x1="12" y1="6" x2="6" y2="4"/>
-              <line x1="12" y1="6" x2="18" y2="4"/>
-            </svg>
-            <div class="farol-texto">FAROL</div>
-          </div>
-        </div>
+        <p class="footer-autoria-texto">Produção técnica institucional concebida e desenvolvida pelo servidor Walter Oliva Pinto Filho Segundo – DEPI/FVS-RCP.</p>
+        <span class="footer-marca"><img src="assets/marca_farol.svg" alt="" onerror="this.hidden=true"></span>
       </div>
     </div>
   </footer>
